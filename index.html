@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<title>Anexo 11.1 · Simulador de dotación</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f4;color:#17242c;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:960px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:clamp(21px,4vw,27px);line-height:1.2;margin:0 0 4px;color:#1f4e66}
+h2{font-size:17px;margin:0 0 4px;color:#1f4e66}
+p{margin:0 0 8px}
+.card{background:#fff;border:1px solid #dde3e3;border-radius:12px;padding:16px;margin-top:12px}
+.mut{color:#55656e;font-size:13.5px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:#fff;border:1px solid #b9c5c9;border-radius:8px}
+button:focus-visible,input:focus-visible{outline:2px solid #1f4e66;outline-offset:2px}
+input{width:100%;min-width:0;text-align:center;padding:8px;border:1px solid #b9c5c9;border-radius:8px;background:#fff;font-size:17px}
+input.bad{border-color:#bb3a2f;background:#fdf1ef}
+</style>
+</head>
+<body>
+<main>
+<style>
+#abrir{float:right;margin:0 0 8px 10px;padding:8px 14px;background:#1f4e66;color:#fff;border-color:#1f4e66;font-weight:600}
+dialog{width:min(620px,94vw);max-height:88vh;border:0;border-radius:12px;padding:18px 20px;color:#17242c;overflow:auto}
+dialog::backdrop{background:rgba(23,36,44,.55)}
+dialog h3{font-size:15.5px;color:#1f4e66;margin:14px 0 4px}
+dialog ul{margin:0 0 6px;padding-left:20px}
+dialog li{margin-bottom:4px}
+.cerrar{padding:8px 14px}
+</style>
+<button type="button" id="abrir">¿Cómo se usa?</button>
+<dialog id="ayuda" aria-labelledby="tit">
+<form method="dialog" style="float:right"><button class="cerrar">Cerrar ✕</button></form>
+<h2 id="tit">Cómo usar el simulador</h2>
+<p>Responde una pregunta: <b>¿cuántos gestores necesito para el trabajo que tengo cada mes?</b> Toma unos minutos si tiene sus datos a mano.</p>
+<h3>Antes de empezar</h3>
+<p>Primero verá un <b>caso de práctica ficticio</b>. Cuando quiera trabajar con lo suyo, pulse <b>«Poner mis datos»</b>: todo queda en blanco. Use idealmente el promedio mensual de los últimos 6 meses.</p>
+<h3>Paso 1. Su equipo (recuadro de arriba)</h3>
+<ul>
+<li><b>Gestores que tiene hoy:</b> en jornadas completas. Dos medias jornadas suman 1.</li>
+<li><b>Horas efectivas por gestor al mes:</b> las horas realmente disponibles, sin feriados, permisos, licencias ni pausas. Con 44 horas semanales son unas 190 al mes antes de descontar; se propone 140 como punto de partida y puede cambiarlo.</li>
+</ul>
+<h3>Paso 2. El recorrido de un caso</h3>
+<p>Toque cada recuadro. Abajo aparecen sus números: escríbalos o use los botones − y +.</p>
+<ul>
+<li><b>Control de ingreso:</b> cuántos casos nuevos ingresan al mes.</li>
+<li><b>Vigilancia:</b> va menos de la mitad del plazo y no hay barreras.</li>
+<li><b>Alerta:</b> va entre el 50 % y el 75 % del plazo, hay barreras o falta programar la siguiente prestación.</li>
+<li><b>Prioritario:</b> va el 75 % o más del plazo, se perdió la continuidad o la urgencia es crítica. Esta propuesta agrega las barreras graves.</li>
+<li><b>Cambio de fase:</b> controles al pasar a tratamiento o a seguimiento.</li>
+<li><b>Egreso:</b> casos que se cierran o traspasan en el mes.</li>
+<li><b>En paralelo:</b> horas al mes del equipo en gestión del proceso, coordinación, reuniones e informes.</li>
+</ul>
+<p>En cada paso se responden tres preguntas. Ejemplo en Alerta: <b>¿cuántos casos hay?</b> 100. <b>¿Cuántas veces al mes gestiona cada uno?</b> 2. <b>¿Cuántos minutos toma cada vez?</b> 15. Resultado: 100 × 2 × 15 = 3.000 minutos, o sea, 50 horas al mes.</p>
+<p><b>Barrera territorial (recuadro café):</b> indique qué porcentaje de casos es de difícil acceso y cuántos minutos extra toma cada contacto (intentos repetidos, mala señal, coordinación con la posta). Suma horas, <b>no sube la prioridad</b>. Si no lo ha medido, déjelo en 0.</p>
+<p>Por ejemplo, con 15 % y 10 minutos se suman 16,5 horas al mes en el caso de práctica.</p>
+<h3>Paso 3. Lea el resultado</h3>
+<ul>
+<li><b>Se necesitan…:</b> jornadas completas para hacer todo el trabajo.</li>
+<li><b>Falta o sobra:</b> comparación con su equipo de hoy.</li>
+<li><b>Ocupación:</b> sobre 100 % el equipo no alcanza. Barra <b>roja</b>: falta gente. Barra <b>azul</b>: el equipo alcanza.</li>
+</ul>
+<p><b>Ejemplo:</b> 250,8 horas de trabajo ÷ 140 horas por gestor = 1,79. Como no se contrata una fracción, se redondea a 2.</p>
+<h3>Paso 4. ¿Qué pasa si…?</h3>
+<p>Muestra cuántos gestores se necesitarían en total si llegan más pacientes, se llama más seguido, los casos se complican o pasan 12 meses con los mismos ingresos y egresos. La línea oscura es su equipo de hoy; a la derecha se indica si <b>falta, alcanza o sobra</b>.</p>
+<h3>Tenga presente</h3>
+<ul>
+<li>Al recargar la página vuelve el caso de práctica: <b>sus números no se guardan</b>. Si los necesita, saque una captura.</li>
+<li>No escriba datos de pacientes, solo cantidades.</li>
+<li>Es una propuesta para discusión, no una norma del Ministerio.</li>
+</ul>
+<form method="dialog"><button class="cerrar">Entendido</button></form>
+</dialog>
+<h1>¿Cuántos gestores de casos oncológicos se necesitan?</h1>
+<p>Propuesta para el Anexo 11.1: la dotación depende de la <b>carga de trabajo</b> de la cartera, no de un número fijo de pacientes.</p>
+
+<style>
+#modo{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:#fff6d9;border:1px solid #e3c66a;border-radius:10px;padding:10px 12px;margin:12px 0}
+#modo span{flex:1;min-width:220px;font-size:14px}
+#cambiar{padding:8px 14px;font-weight:600;background:#1f4e66;color:#fff;border-color:#1f4e66}
+</style>
+<div id="modo"><span id="modotxt" aria-live="polite"></span><button type="button" id="cambiar"></button></div>
+<style>
+#res{background:#1f4e66;color:#fff;border:0;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+#big{font-size:34px;line-height:1.1;display:block}
+#res p{margin:4px 0 0;font-size:14px}
+.team{background:#fff;color:#17242c;border-radius:10px;padding:12px}
+.team label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;margin-bottom:6px}
+.team input{width:82px;font-size:15px;padding:5px}
+#bar{height:12px;background:#e3e8ea;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+#fill{display:block;height:100%}
+@media(max-width:640px){#res{grid-template-columns:1fr}}
+</style>
+<section class="card" id="res">
+<div aria-live="polite"><b id="big"></b><p id="det"></p></div>
+<div class="team">
+<label>Gestores que tiene hoy <input id="hoy" inputmode="decimal"></label>
+<label>Horas efectivas por gestor al mes <input id="disp" inputmode="decimal"></label>
+<div id="bar"><i id="fill"></i></div>
+<b id="estado" aria-live="polite"></b>
+</div>
+</section>
+
+<style>
+.flow{display:grid;grid-template-columns:1fr 22px 1.25fr 22px 1fr 22px 1fr;align-items:center;margin-top:10px}
+.ar{text-align:center;color:#7a8a92;font-size:19px}
+.ar::before{content:"→"}
+.lanes{border:1.5px dashed #9fb0b8;border-radius:12px;padding:8px;display:grid;gap:8px}
+.lanes>span{font-size:12px;color:#55656e;text-align:center}
+.node{display:block;width:100%;text-align:left;padding:9px 11px;border-left:6px solid var(--c);position:relative}
+.node b{display:block;line-height:1.25}
+.node small{display:block;color:#55656e;font-size:12.5px}
+.node strong{font-size:19px;font-variant-numeric:tabular-nums}
+.node .w{display:block;height:6px;background:#eef1f2;border-radius:3px;margin-top:4px}
+.node .w i{display:block;height:100%;border-radius:3px;background:var(--c)}
+.node[aria-pressed=true]{border-color:#1f4e66;border-left-color:var(--c);box-shadow:0 0 0 3px #1f4e66}
+#paral{margin-top:10px}
+#paral .node{display:grid;grid-template-columns:1fr auto;column-gap:12px}
+#paral .node .w{grid-column:1/-1}
+#edit{margin-top:12px;background:#eef3f5;border-radius:10px;padding:12px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.fields label{font-size:14px;font-weight:600;color:#17242c;display:block;line-height:1.3}
+.campo{display:flex;flex-direction:column}
+.ay{font-size:12.5px;color:#55656e;margin:2px 0 4px;flex:1}
+#frase{margin:10px 0 0;background:#fff;border-radius:8px;padding:9px 11px;font-size:14px}
+.step{display:flex;gap:4px;margin-top:3px}
+.step button{width:40px;font-size:20px;flex:none}
+@media(max-width:700px){.flow{grid-template-columns:1fr}.ar{height:24px}.ar::before{content:"↓"}}
+</style>
+<section class="card">
+<h2>1. El recorrido de un caso</h2>
+<p class="mut">Toque un paso para cambiar sus números. La barra muestra cuánto pesa en el trabajo del mes.</p>
+<div class="flow">
+<div id="n3"></div><div class="ar"></div>
+<div class="lanes"><span>Seguimiento según nivel de riesgo</span><div id="n0"></div><div id="n1"></div><div id="n2"></div></div><div class="ar"></div>
+<div id="n4"></div><div class="ar"></div>
+<div id="n5"></div>
+</div>
+<div id="paral"><div id="n6"></div></div>
+<div id="edit"></div>
+<style>
+#terr{margin-top:12px;border:2px solid #8a5a2b;background:#fbf6f0;border-radius:10px;padding:12px}
+#terr h3{margin:0;font-size:15.5px;color:#6e4519}
+#terr p{margin:4px 0 0;font-size:13.5px}
+#terr input{width:100%;font-size:15px;padding:6px;margin-top:3px}
+</style>
+<div id="terr">
+<h3>Barrera territorial o demográfica (difícil acceso)</h3>
+<p>Ruralidad, aislamiento o problemas de conectividad. <b>No cambia el nivel de prioridad:</b> a igual condición clínica y plazos, suma tiempo de gestión en cada contacto.</p>
+<div class="fields">
+<div class="campo"><label for="tp">De cada 100 casos, ¿cuántos son de difícil acceso?</label><div class="ay">Ejemplo: 15 significa 15 de cada 100.</div><input id="tp" inputmode="decimal"></div>
+<div class="campo"><label for="tm">¿Cuántos minutos extra toma cada contacto con ellos?</label><div class="ay">Intentos repetidos, mala señal, avisar a la posta.</div><input id="tm" inputmode="decimal"></div>
+</div>
+<p id="tres" aria-live="polite"></p>
+</div>
+</section>
+
+<style>
+.w2{display:grid;grid-template-columns:minmax(150px,290px) 1fr 108px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #e8eded}
+.w2 small{display:block;color:#55656e;font-size:12.5px}
+.track{position:relative;height:20px}
+.track i{position:absolute;left:0;top:2px;height:16px;border-radius:0 4px 4px 0;background:#2a6f97}
+.track span{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:#17242c}
+.w2 em{font-style:normal;text-align:right;font-weight:700}
+.w2 em small{font-weight:700;font-size:13.5px}
+.w2 em small.mal{color:#a82f25}.w2 em small.bien{color:#1f567a}
+.w2{grid-template-columns:minmax(150px,290px) 1fr 140px}
+#leyenda{font-size:13px;margin:6px 0 2px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.pt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
+#leyenda i{display:inline-block;width:3px;height:14px;background:#17242c;vertical-align:-2px;margin-right:4px}
+@media(max-width:640px){.w2{grid-template-columns:1fr auto;text-align:left}.track{grid-column:1/-1;order:3}}
+</style>
+<section class="card">
+<h2>2. ¿Qué pasa si…?</h2>
+<p class="mut">Cada fila es un escenario distinto y cambia una sola cosa; no se suman.</p>
+<p id="leyenda"></p>
+<div id="what"></div>
+<p class="mut" id="lectura" style="margin-top:8px"></p>
+</section>
+
+<section class="card">
+<details><summary style="cursor:pointer;font-weight:600;color:#1f4e66">Cómo se calcula</summary>
+<p style="margin-top:8px"><b>Horas de cada paso</b> = casos × veces al mes × minutos ÷ 60</p>
+<p><b>Gestores necesarios</b> = total de horas del mes ÷ horas efectivas de un gestor, redondeado hacia arriba</p>
+La barrera territorial suma: contactos del mes × porcentaje de casos con barrera × minutos adicionales ÷ 60. Vigilancia, Alerta y Prioritario son casos activos., Alerta y Prioritario son casos activos. Ingresos, cambios de fase y egresos son los ocurridos en el mes. El registro va incluido en los minutos. La proyección a 12 meses supone ingresos y egresos constantes y la misma proporción entre niveles.</p>
+</details>
+
+</section>
+
+<p class="mut" style="margin-top:14px">«Herramienta de simulación para discusión técnica. No constituye una metodología oficial del Ministerio de Salud. Los parámetros utilizados deben ser validados mediante estudios de carga laboral». Los valores iniciales son un caso ficticio de práctica. No ingrese datos de pacientes.</p>
+<p class="mut">Klgo. Paulo Muñoz Braüchi · Unidad de Gestión Territorial – Navegadores en Red · Hospital Puerto Montt · Diciembre de 2026.</p>
+</main>
+<script>
+const STEPS=[
+ {n:"Vigilancia",c:"#2e7d4f",u:"casos",v:[200,1,10],h:"Casos a tiempo y sin barreras."},
+ {n:"Alerta",c:"#d18b00",u:"casos",v:[100,2,15],h:"Casos con barreras o con el plazo avanzado."},
+ {n:"Prioritario",c:"#bb3a2f",u:"casos",v:[40,4,30],h:"Riesgo o pérdida de continuidad, o barreras graves que la comprometen."},
+ {n:"Control de ingreso",c:"#2a6f97",u:"ingresos al mes",v:[40,1,60],h:"Primer contacto tras la confirmación diagnóstica."},
+ {n:"Cambio de fase",c:"#5b6fa8",u:"cambios al mes",v:[30,1,20],h:"Control al pasar a tratamiento o a seguimiento. El caso vuelve a seguimiento."},
+ {n:"Egreso",c:"#7a5c8e",u:"egresos al mes",v:[30,1,15],h:"Cierre y traspaso al equipo que continúa."},
+ {n:"En paralelo: gestión del proceso, coordinación, reuniones e informes",c:"#6b7880",u:"horas al mes",v:[30],h:"Trabajo que no es de un caso en particular."}];
+const $=id=>document.getElementById(id);
+const fmt=(v,d=0)=>v.toLocaleString("es-CL",{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"});
+const g=v=>v.toLocaleString("es-CL",{maximumFractionDigits:2,useGrouping:"always"});
+let V,hoy,disp,tp=0,tm=0,sel=2;
+const clone=o=>o.map(x=>x.slice());
+const hrs=v=>v.map(x=>x.length===1?x[0]:x[0]*x[1]*x[2]/60);
+const contactos=v=>v.slice(0,6).reduce((a,x)=>a+x[0]*x[1],0);
+const terr=v=>contactos(v)*tp/100*tm/60;
+const total=v=>hrs(v).reduce((a,b)=>a+b,0)+terr(v);
+const gestores=e=>Math.ceil(e-1e-9);
+function parse(t){t=t.trim().replace(/\s/g,"");
+ if(t.includes(","))t=t.replace(/\./g,"").replace(",",".");else if(/^[1-9]\d{0,2}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");
+ return t===""?0:/^(\d+(\.\d*)?|\.\d+)$/.test(t)?Number(t):NaN}
+function estadoDe(e){
+ const n=gestores(e);
+ if(e>hoy+1e-9){const f=n-hoy;return{falta:true,txt:`${f<=1?"Falta":"Faltan"} ${g(f)}`,frase:`${f<=1?"falta":"faltan"} ${g(f)}`}}
+ const s=hoy-n;
+ return s>=1?{falta:false,txt:`${s<2?"Sobra":"Sobran"} ${g(s)}`,frase:`le ${s<2?"sobra":"sobran"} ${g(s)}`}:{falta:false,txt:"Alcanza",frase:"con su equipo alcanza"}}
+const Q=[
+ [["¿Cuántos casos hay hoy en Vigilancia?","Cuente las personas, no las llamadas."],["¿Cuántas veces al mes revisa o contacta cada caso?","1 = una vez al mes. 0,5 = una vez cada dos meses."],["¿Cuántos minutos toma cada revisión o contacto?","Incluya revisar la ficha, llamar y registrar."]],
+ [["¿Cuántos casos hay hoy en Alerta?","Cuente las personas, no las llamadas."],["¿Cuántas veces al mes gestiona cada caso?","2 = cada quince días. 4 = una vez por semana."],["¿Cuántos minutos toma cada gestión?","Incluya llamar, coordinar y registrar."]],
+ [["¿Cuántos casos hay hoy en Prioritario?","Cuente las personas, no las llamadas."],["¿Cuántas veces al mes gestiona cada caso?","4 = una vez por semana. 8 = dos veces por semana."],["¿Cuántos minutos toma cada gestión?","Incluya llamar, coordinar, escalar y registrar."]],
+ [["¿Cuántos casos nuevos ingresan al mes?","Personas con diagnóstico confirmado que entran a la cartera."],["¿Cuántos controles de ingreso se hacen a cada caso nuevo?","Lo habitual es 1."],["¿Cuántos minutos dura cada control de ingreso?","Incluya entrevista, plan de gestión y registro."]],
+ [["¿Cuántos casos cambian de fase al mes?","Pasan a tratamiento o a seguimiento."],["¿Cuántos controles se hacen por cada cambio?","Lo habitual es 1."],["¿Cuántos minutos dura cada control?","Incluya actualizar el plan y registrar."]],
+ [["¿Cuántos casos egresan al mes?","Salen de la cartera o se traspasan a otro equipo."],["¿Cuántas gestiones de egreso requiere cada caso?","Lo habitual es 1."],["¿Cuántos minutos toma cada una?","Incluya informe de traspaso y registro."]],
+ [["¿Cuántas horas al mes dedica todo el equipo a estas tareas?","Comité, reuniones, informes y análisis de nodos críticos. Es el total, no por gestor."]]];
+function frase(){
+ const x=V[sel],h=hrs(V)[sel],p=$("frase");if(!p)return;
+ if(sel===6){p.innerHTML=`<b>En palabras:</b> el equipo dedica ${g(h)} horas al mes a tareas que no son de un caso en particular.`;return}
+ const que=[`${g(x[0])} casos en Vigilancia`,`${g(x[0])} casos en Alerta`,`${g(x[0])} casos en Prioritario`,`${g(x[0])} casos nuevos`,`${g(x[0])} cambios de fase`,`${g(x[0])} egresos`][sel];
+ p.innerHTML=`<b>En palabras:</b> ${que} × ${g(x[1])} ${x[1]===1?"vez":"veces"}${sel<3?" al mes":" cada uno"} × ${g(x[2])} minutos = ${g(x[0]*x[1]*x[2])} minutos, es decir, <b>${fmt(h,1)} horas de trabajo al mes</b>.`;
+}
+function editor(){
+ const s=STEPS[sel];
+ $("edit").innerHTML=`<b>${s.n}</b><div class="mut">${s.h}</div><div class="fields">`+Q[sel].map((q,k)=>
+  `<div class="campo"><label for="f${k}">${q[0]}</label><div class="ay">${q[1]}</div><div class="step"><button type="button" data-d="-1" data-k="${k}" aria-label="Restar">−</button><input id="f${k}" data-k="${k}" inputmode="decimal" value="${ver(V[sel][k])}" placeholder="0"><button type="button" data-d="1" data-k="${k}" aria-label="Sumar">+</button></div></div>`).join("")+'</div><p id="frase" aria-live="polite"></p>';
+ frase();
+}
+function whatIf(){
+ const up=f=>{const v=clone(V);f(v);return v};
+ const n=V[0][0]+V[1][0]+V[2][0],neto=V[3][0]-V[5][0],n12=Math.max(0,n+12*neto),mv=Math.round((V[0][0]+V[1][0])*.1);
+ return [
+  ["Como está hoy","Sus números",clone(V)],
+  ["Llegan 25 % más de pacientes","Todos los volúmenes suben 25 %",up(v=>v.slice(0,6).forEach(x=>x[0]*=1.25))],
+  ["Se llama un 25 % más seguido","Más veces al mes en los tres niveles",up(v=>[0,1,2].forEach(i=>v[i][1]*=1.25))],
+  ["Los casos se complican",`1 de cada 10 en Vigilancia y Alerta (${g(mv)}) pasa a Prioritario`,up(v=>{v[0][0]*=.9;v[1][0]*=.9;v[2][0]+=(V[0][0]+V[1][0])*.1})],
+  ["Pasan 12 meses sin cambios",`Ingresan ${g(V[3][0])} y egresan ${g(V[5][0])} al mes: la cartera pasa de ${g(n)} a ${g(n12)}`,up(v=>[0,1,2].forEach(i=>v[i][0]=n>0?V[i][0]*n12/n:n12/3))]];
+}
+function render(){
+ frase();
+ const h=hrs(V),t=total(V),max=Math.max(...h,1);
+ STEPS.forEach((s,i)=>{const x=V[i];
+  $("n"+i).innerHTML=`<button type="button" class="node" style="--c:${s.c}" data-s="${i}" aria-pressed="${i===sel}"><span><b>${s.n}</b><small>${i===6?"Trabajo del equipo":g(x[0])+" "+s.u}</small></span><span><strong>${fmt(h[i])} h</strong> <small style="display:inline">${t>0?fmt(h[i]/t*100):0} %</small></span><span class="w"><i style="width:${h[i]/max*100}%"></i></span></button>`});
+ const ht=terr(V);
+ $("tres").innerHTML=ht>0?`<b>Suma ${fmt(ht,1)} h al mes</b> (${g(contactos(V)*tp/100)} contactos × ${g(tm)} minutos).`:"Hoy suma 0 h. Complete ambos datos si los ha medido en su establecimiento.";
+ if(disp>0&&t===0){$("big").textContent="Ingrese sus datos";$("det").textContent="Empiece por Vigilancia y siga con los demás pasos.";$("estado").textContent="";$("fill").style.width="0";$("leyenda").textContent="";$("what").innerHTML='<p class="mut">Aparecerá cuando ingrese sus datos.</p>';$("lectura").textContent="";return}
+ if(!(disp>0)){$("big").textContent="Indique las horas por gestor";$("det").textContent="";$("estado").textContent="";$("fill").style.width="0";$("what").innerHTML="";$("lectura").textContent="";return}
+ const e=t/disp,n=gestores(e),d=n-hoy,uso=hoy>0?t/(hoy*disp)*100:null;
+ $("big").textContent=`Se necesitan ${fmt(n)} ${n===1?"gestor":"gestores"}`;
+ $("det").textContent=`${fmt(t,1)} horas de trabajo al mes ÷ ${g(disp)} horas por gestor = ${fmt(e,2)} jornadas.`+(ht>0?` Incluye ${fmt(ht,1)} h por barrera territorial.`:"");
+ const est=estadoDe(e);
+ $("estado").textContent=(est.falta?est.txt:est.txt==="Alcanza"?"El equipo alcanza":est.txt)+(uso===null?"":` · ocupación ${fmt(uso)} %`);
+ $("fill").style.width=(uso===null?(t>0?100:0):Math.min(uso,100))+"%";
+ $("fill").style.background=est.falta?"#bb3a2f":"#2a6f97";
+ const W=whatIf().map(w=>[w[0],w[1],total(w[2])/disp]),top=Math.max(...W.map(w=>w[2]),hoy,.1);
+ $("leyenda").innerHTML=`<span><b class="pt" style="background:#2a6f97"></b>Azul: su equipo alcanza</span><span><b class="pt" style="background:#bb3a2f"></b>Rojo: falta gente</span><span><i></i>Línea oscura: su equipo de hoy (${g(hoy)} ${hoy===1?"gestor":"gestores"})</span>`;
+ $("what").innerHTML=W.map(w=>{const n=gestores(w[2]),q=estadoDe(w[2]),gs=n===1?"gestor":"gestores";
+  return `<div class="w2"><div><b>${w[0]}</b><small>${w[1]}</small></div><div class="track"><i style="width:${w[2]/top*100}%;background:${q.falta?"#bb3a2f":"#2a6f97"}"></i><span style="left:${hoy/top*100}%"></span></div><em>Se necesitan ${fmt(n)}<small class="${q.falta?"mal":"bien"}">${q.txt}</small></em></div>`}).join("");
+ const peor=W.slice(1,4).reduce((a,b)=>b[2]>a[2]?b:a);
+ $("lectura").textContent=peor[2]>e+1e-9?`Entre los tres cambios inmediatos, el que más exige es «${peor[0].toLowerCase()}».`:"";
+}
+const ver=v=>v===0?"":g(v);
+let ejemplo=true,mios=null;
+const vacio=()=>({V:STEPS.map(s=>s.v.map(()=>0)),hoy:0,disp:140,tp:0,tm:0});
+const practica=()=>({V:STEPS.map(s=>s.v.slice()),hoy:2,disp:140,tp:0,tm:0});
+function cargar(d){({V,hoy,disp,tp,tm}=d);
+ $("hoy").value=ver(hoy);$("disp").value=ver(disp);$("tp").value=ver(tp);$("tm").value=ver(tm);
+ document.querySelectorAll("input.bad").forEach(x=>x.classList.remove("bad"));
+ $("modotxt").innerHTML=ejemplo?"<b>Caso de práctica (ficticio).</b> Sirve para aprender a usarlo; no representa a ningún hospital ni es una referencia.":"<b>Sus datos.</b> Toque cada paso del recorrido y complete sus números.";
+ $("cambiar").textContent=ejemplo?"Poner mis datos":"Ver caso de práctica";
+ editor();render()}
+function cambiar(){
+ if(ejemplo){ejemplo=false;sel=0;cargar(mios||vacio())}
+ else{mios={V,hoy,disp,tp,tm};ejemplo=true;cargar(practica())}}
+document.addEventListener("input",e=>{const el=e.target,v=parse(el.value);el.classList.toggle("bad",!Number.isFinite(v));
+ if(!Number.isFinite(v))return;
+ if(el.id==="tp")tp=Math.min(v,100);else if(el.id==="tm")tm=v;else if(el.id==="hoy")hoy=v;else if(el.id==="disp")disp=v;else V[sel][el.dataset.k]=v;render()});
+document.addEventListener("click",e=>{
+ const s=e.target.closest("[data-s]");
+ if(s){sel=+s.dataset.s;editor();render();return}
+ const b=e.target.closest("[data-d]");
+ if(b){const k=+b.dataset.k,paso=k===0&&sel!==6?10:k===2||sel===6?5:1;
+  V[sel][k]=Math.max(0,V[sel][k]+paso*+b.dataset.d);$("f"+k).value=g(V[sel][k]);$("f"+k).classList.remove("bad");render()}});
+$("cambiar").addEventListener("click",cambiar);
+$("abrir").addEventListener("click",()=>{$("ayuda").showModal();$("ayuda").scrollTop=0});
+cargar(practica());
+</script>
+</body>
+</html>
